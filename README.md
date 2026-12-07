@@ -133,9 +133,8 @@ contents/
 docs/                screenshots used by this README
 dist/                ready-to-install .plasmoid package
 metadata.json        Plasma package metadata
-WORKLOG.md           development log and verified behaviour per release
-TARGETS.md           requested features and their status
-PLAN.md              original design notes
+DEVELOPMENT.md       design principles, limits, workflow and debugging notes
+CHANGELOG.md         milestones and release history
 ```
 
 ## Development
@@ -149,8 +148,8 @@ The applet is plain QML on top of Plasma 6 modules; there is no build step.
 - The downloadable `.plasmoid` is just a zip of `metadata.json` and `contents/`; rebuild
   it with `zip -qr dist/quicksettings-v0.13.2.plasmoid metadata.json contents` after
   changes if you want to publish an updated package.
-- Releases are tagged `vX.Y.Z`; see `WORKLOG.md` for the change history and
-  `TARGETS.md` for the feature status.
+- Releases are tagged `vX.Y.Z`; see `CHANGELOG.md` for the change history and
+  `DEVELOPMENT.md` for design, limits and debugging notes.
 
 If you install by copying files while developing, remember to restart plasmashell after
 changes.
