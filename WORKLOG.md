@@ -3,9 +3,14 @@
 Live summary of the project state; kept up to date by the assistant. Targets live in `TARGETS.md`.
 Versions are git tags (`git tag -l 'v*'`), one point release per verified iteration.
 
-## Current state (after v0.13.1)
+## Current state (after v0.13.2)
 
-- **v0.13.1** (this release): the job speed graph now starts expanded in file-transfer
+- **v0.13.2** (this release): audio device pickers now collapse when the applet
+  closes and highlight the newly selected output/input immediately. The volume row
+  gained a Sound Settings shortcut. The Notifications page and the Tray & Background
+  Apps page now have separate footer visibility settings, so hiding one no longer
+  hides the other.
+- **v0.13.1**: the job speed graph now starts expanded in file-transfer
   toasts and history rows, so no click is needed to see it; the stock Details button is
   still present and can collapse it again. All other job controls are unchanged.
 - **v0.13.0**: notification toasts and history rows now render the stock
@@ -36,6 +41,17 @@ Versions are git tags (`git tag -l 'v*'`), one point release per verified iterat
   v0.12.7's event-driven model).
 - **v0.12.4**: panel tray icons moved left of the applet icons, per-icon show/hide config.
 - **v0.12.3**: history action close semantics.
+
+### Verified working (v0.13.2)
+
+- **Device pickers.** Expanding the output or input device list and then closing the
+  applet collapses it; reopening starts with the rows shut. Selecting a device moves
+  the active highlight immediately, and the list is re-read from `pactl` afterwards.
+- **Sound Settings shortcut.** A gear button at the right of the volume percentage
+  closes the popup and opens `systemsettings kcm_pulseaudio`.
+- **Footer visibility.** "Notifications page" and "Tray & Background Apps page" are
+  independent settings. Hiding either removes only its footer entry; a page that was
+  open when its entry was hidden falls back to the main page.
 
 ### Verified working (v0.13.1)
 

@@ -66,6 +66,15 @@ What the user asked for; strikethrough = done and verified (or user explicitly p
 - ~~Show the job speed graph expanded by default instead of requiring a Details
   click~~ — v0.13.1; the Details button still collapses it.
 
+## M12.6 audio pickers + footer visibility (user request, Dec 7)
+
+- ~~Collapse the speaker/mic device lists when the applet closes~~ — v0.13.2.
+- ~~Highlight the selected speaker/mic immediately instead of leaving the old default
+  highlighted~~ — v0.13.2.
+- ~~Add a Sound Settings shortcut next to the volume percentage~~ — v0.13.2.
+- ~~Separate the Notifications and Tray & Background Apps footer visibility settings
+  so either page can be hidden without hiding the other~~ — v0.13.2.
+
 ## Explicit user workflow rules
 
 - Commit + tag a point release for every verified iteration; never skip versions.
