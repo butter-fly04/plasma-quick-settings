@@ -29,12 +29,16 @@ ColumnLayout {
     property bool expanded: false
     // "audio-card" for outputs, "audio-input-microphone" for inputs.
     property string deviceIcon: "audio-card"
+    // Show a gear button that opens the system sound settings.  Only the
+    // output row carries it, so there is one entry point for both devices.
+    property bool settingsButton: false
 
     signal moved(real value)
     signal iconClicked()
     // The list is refreshed on demand (not live-polled) when the picker opens.
     signal devicesRequested()
     signal devicePicked(string name)
+    signal settingsRequested()
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -64,6 +68,18 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             opacity: row.dimmed ? 0.6 : 0.8
             Layout.minimumWidth: Kirigami.Units.gridUnit * 2
+        }
+
+        // Opens the system sound settings.  At the right end of the row,
+        // next to the current percentage, so it is reachable without
+        // expanding the device list.
+        PlasmaComponents3.ToolButton {
+            visible: row.settingsButton
+            icon.name: "configure"
+            flat: true
+            onClicked: row.settingsRequested()
+            PlasmaComponents3.ToolTip.text: i18n("Sound Settings")
+            PlasmaComponents3.ToolTip.visible: hovered
         }
 
         // Device-picker arrow at the right edge, using the same go-next
@@ -160,6 +176,7 @@ ColumnLayout {
                     horizontalPadding: Kirigami.Units.smallSpacing
                     leftPadding: Kirigami.Units.gridUnit * 2
                     // Already the default sink/source.
+                    highlighted: deviceRow.modelData.active
                     opacity: deviceRow.modelData.active ? 1 : 0.75
 
                     onClicked: row.devicePicked(deviceRow.modelData.name)

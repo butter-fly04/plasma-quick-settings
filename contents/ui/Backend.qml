@@ -894,15 +894,26 @@ Item {
     }
     function refreshAudioSinks() { run("audiosinks", out => backend.audioSinks = parseDeviceList(out, "sinkjson")) }
     function refreshAudioSources() { run("audiosources", out => backend.audioSources = parseDeviceList(out, "sourcejson")) }
+    // Flip the active flag locally right away, then re-read pactl after the
+    // switch so descriptions and any externally changed default stay correct.
+    function markActiveDevice(list, name) {
+        return (list || []).map(d => ({
+            name: d.name,
+            active: d.name === name,
+            description: d.description
+        }))
+    }
     function setDefaultSink(name) {
         if (!name) return
         touch("sink")
-        run("setsink " + shellQuote(name))
+        audioSinks = markActiveDevice(audioSinks, name)
+        run("setsink " + shellQuote(name), () => backend.refreshAudioSinks())
     }
     function setDefaultSource(name) {
         if (!name) return
         touch("source")
-        run("setsource " + shellQuote(name))
+        audioSources = markActiveDevice(audioSources, name)
+        run("setsource " + shellQuote(name), () => backend.refreshAudioSources())
     }
 
     function setBrightness(v) {
@@ -926,6 +937,7 @@ Item {
     function openNetworkSettings() { run("settings network") }
     function openBluetoothSettings() { run("settings bluetooth") }
     function openPowerSettings() { run("settings power") }
+    function openAudioSettings() { run("settings audio") }
     function openNotificationSettings() { run("settings notifications") }
     function openNightColorSettings() { run("settings nightcolor") }
     function openColorSchemeSettings() { run("settings colors") }

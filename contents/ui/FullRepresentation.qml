@@ -30,6 +30,18 @@ Item {
     // "main" or the id of a detail page
     property string page: "main"
 
+    // Device lists are expanded inline inside the popup.  Collapse them
+    // when the applet closes so a later open starts with the rows shut.
+    Connections {
+        target: full.plasmoidItem
+        function onExpandedChanged() {
+            if (!full.plasmoidItem.expanded) {
+                volumeSlider.expanded = false
+                micSlider.expanded = false
+            }
+        }
+    }
+
     readonly property int margin: Kirigami.Units.largeSpacing
     // 2 columns by default, more when the popup is dragged wider.
     readonly property int tileColumns: Math.max(2, Math.floor(width / (Kirigami.Units.gridUnit * 11)))
@@ -263,6 +275,7 @@ Item {
         // arrow (GNOME quick settings style); their backend shares the
         // qs.sh/pactl plumbing with the mute/volume commands above.
         SliderRow {
+            id: volumeSlider
             visible: Plasmoid.configuration.showVolumeSlider
             Layout.fillWidth: true
             enabled: full.backend.audioAvailable
@@ -271,12 +284,15 @@ Item {
             dimmed: full.backend.muted || !full.backend.audioAvailable
             devices: full.backend.audioSinks
             picker: true
+            settingsButton: true
             onMoved: value => full.backend.setVolume(value)
             onIconClicked: full.backend.toggleMute()
             onDevicesRequested: full.backend.refreshAudioSinks()
             onDevicePicked: name => full.backend.setDefaultSink(name)
+            onSettingsRequested: full.closeAnd(() => full.backend.openAudioSettings())
         }
         SliderRow {
+            id: micSlider
             visible: Plasmoid.configuration.showMicSlider && full.backend.micAvailable
             Layout.fillWidth: true
             icon: full.backend.micIcon

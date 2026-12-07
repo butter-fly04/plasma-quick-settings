@@ -9,7 +9,8 @@ per-app tray icons and a stock-style keyboard-layout switcher.
 ## Features
 
 - **Sliders** for output volume, microphone volume and screen brightness, each with a
-  quick mute/expand affordance.
+  quick mute/expand affordance. The audio rows have a device picker, and the volume
+  row has a button that opens the system sound settings.
 - **Quick tiles** for Wi-Fi, Bluetooth, Power Mode, Night Light, dark style, Do Not
   Disturb, Airplane Mode, Clipboard, KDE Connect, Devices and Input Method — each with a
   detail page where it makes sense.
