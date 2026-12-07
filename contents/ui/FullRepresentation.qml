@@ -42,6 +42,20 @@ Item {
         }
     }
 
+    // If a footer entry is hidden while its page is open, go back to the
+    // main page instead of leaving the detail view with no way out.
+    Connections {
+        target: Plasmoid.configuration
+        function onShowTrayFooterChanged() {
+            if (!Plasmoid.configuration.showTrayFooter && full.page === "tray")
+                full.page = "main"
+        }
+        function onShowNotificationsFooterChanged() {
+            if (!Plasmoid.configuration.showNotificationsFooter && full.page === "notifications")
+                full.page = "main"
+        }
+    }
+
     readonly property int margin: Kirigami.Units.largeSpacing
     // 2 columns by default, more when the popup is dragged wider.
     readonly property int tileColumns: Math.max(2, Math.floor(width / (Kirigami.Units.gridUnit * 11)))
@@ -562,9 +576,10 @@ Item {
         }
 
         // Footer row: opens the Notifications page (M7) — same shape as the
-        // Tray & Background Apps footer below it.
+        // Tray & Background Apps footer below it.  Each footer has its own
+        // config key, so hiding one leaves the other reachable.
         MouseArea {
-            visible: Plasmoid.configuration.showTrayFooter
+            visible: Plasmoid.configuration.showNotificationsFooter
             Layout.fillWidth: true
             implicitHeight: Kirigami.Units.gridUnit * 2.2
             hoverEnabled: true

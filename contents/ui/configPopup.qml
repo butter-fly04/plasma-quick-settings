@@ -38,6 +38,7 @@ KCM.SimpleKCM {
     property bool cfg_showPowerButton
     property bool cfg_showMediaCard
     property string cfg_mediaPosition
+    property bool cfg_showNotificationsFooter
     property bool cfg_showTrayFooter
     property bool cfg_showDndInNotifications
     // Tray pills group
@@ -164,7 +165,13 @@ KCM.SimpleKCM {
             onToggled: if (checked) cfg_mediaPosition = "belowpills"
         }
         QQC2.CheckBox {
-            text: i18n("Tray & Background Apps footer")
+            Kirigami.FormData.label: i18n("Footer rows")
+            text: i18n("Notifications page")
+            checked: cfg_showNotificationsFooter
+            onToggled: cfg_showNotificationsFooter = checked
+        }
+        QQC2.CheckBox {
+            text: i18n("Tray & Background Apps page")
             checked: cfg_showTrayFooter
             onToggled: cfg_showTrayFooter = checked
         }

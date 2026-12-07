@@ -125,6 +125,10 @@
             <label>Where the media player card sits: top (above the header row), default (below the header), or belowpills (below the tray pill rows and above the footer rows).</label>
             <default>belowpills</default>
         </entry>
+        <entry name="showNotificationsFooter" type="Bool">
+            <label>Show the Notifications footer row.</label>
+            <default>true</default>
+        </entry>
         <entry name="showTrayFooter" type="Bool">
             <label>Show the Tray &amp; Background Apps footer row.</label>
             <default>true</default>
