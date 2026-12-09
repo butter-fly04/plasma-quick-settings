@@ -58,7 +58,7 @@ ColumnLayout {
         }
         PlasmaComponents3.ToolButton {
             icon.name: "configure"
-            PlasmaComponents3.ToolTip.text: i18n("Removable Devices settings…")
+            PlasmaComponents3.ToolTip.text: i18n("Device Auto-Mount settings…")
             PlasmaComponents3.ToolTip.visible: hovered
             onClicked: page.backend.openDevicesSettings()
         }

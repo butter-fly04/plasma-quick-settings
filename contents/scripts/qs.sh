@@ -36,7 +36,7 @@
 #   qs.sh trayopenapp <app_id>      bring a background app to the front
 #   qs.sh traystopapp <instance>    stop a background app instance
 #   qs.sh lock | power | screenshot
-#   qs.sh settings [network|bluetooth|power|notifications|nightcolor|colors|virtualkeyboard|removabledevices|audio]
+#   qs.sh settings [network|bluetooth|power|notifications|nightcolor|colors|virtualkeyboard|devices|audio]
 #
 # Actions that can fail in a way the user should see print
 #   result=ok     or     result=error|<message>
@@ -1257,7 +1257,7 @@ case $cmd in
             nightcolor) detach systemsettings kcm_nightcolor ;;
             colors) detach systemsettings kcm_colors ;;
             virtualkeyboard) detach systemsettings kcm_virtualkeyboard ;;
-            removabledevices) detach systemsettings kcm_removabledevices ;;
+            devices|removabledevices) detach systemsettings kcm_device_automounter ;;
             '') detach systemsettings ;;
             *) exit 2 ;;
         esac

@@ -939,7 +939,9 @@ Item {
         if (kdeconnectLoader.item)
             kdeconnectLoader.item.openSettings()
     }
-    function openDevicesSettings() { run("settings removabledevices") }
+    // The stock devicenotifier opens kcm_device_automounter
+    // ("Device Auto-Mount"); kcm_removabledevices does not exist on 6.x.
+    function openDevicesSettings() { run("settings devices") }
     function openClipboardSettings() {
         // Forwarded through the clipboard backend → klipper.configure(),
         // the same call the stock clipboard applet makes.

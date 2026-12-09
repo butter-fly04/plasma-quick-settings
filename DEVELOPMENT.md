@@ -69,7 +69,7 @@ same public D-Bus/CLI surfaces Plasma itself uses.
 - **Media / Clipboard / KDE Connect.** Need a running MPRIS player, klipper, and a paired
   KDE Connect device respectively. Advanced KDE Connect actions stay in its settings app.
 - **Disks & Devices.** Mount/unmount/eject and "Open in File Manager" are exposed; the
-  remaining per-device actions stay in Removable Devices settings.
+  remaining per-device actions stay in System Settings → Device Auto-Mount.
 - **Tray & Background Apps.** The stock systemtray is a `ContainmentItem` and cannot be
   embedded, so this is a parallel read-only view over the same public services. Some
   legacy SNI apps have no context menu. Background-app "Stop" uses the app id, not a
