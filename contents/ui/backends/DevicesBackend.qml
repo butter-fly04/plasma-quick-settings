@@ -1,103 +1,227 @@
 /*
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Removable-device state, taken from Plasma itself instead of being re-implemented.
+    Removable-device state, built on the same Plasma data engines the stock
+    devicenotifier applet has always used:
 
-    plasma-workspace's devicenotifier applet (applets/devicenotifier/qml/main.qml)
-    uses `plasma.applet.org.kde.plasma.devicenotifier.DeviceFilterControl`,
-    which is a QSortFilterProxyModel around `DeviceControl` (a QAbstractListModel
-    that watches Solid's device monitor).
+      - "hotplug"     discovers Solid device UDIs and the actions available
+                      for each device (the same predicate .desktop actions).
+      - "soliddevice" exposes each device's properties (Description, Icon,
+                      Removable, Accessible, Free Space Text, Size Text, State,
+                      File Path, Device Types, Emblems …) and the mount /
+                      unmount / eject operations.
 
-    The roles it exposes (from devicecontrol.h) are:
-        Udi             — Solid UDI (opaque string identifier)
-        Description     — "SanDisk Extreme 64GB" etc.
-        Type            — "Removable Storage", "Portable Media Player", ...
-        Icon            — freedesktop icon name
-        IsRemovable     — can be unplugged
-        FreeSpaceText   — "12.3 GiB" or empty
-        SizeText        — "58.6 GiB" or empty
-        Mounted         — bool
-        State           — string ("Mounted", "Unmounted", "Mounting", ...)
-        Message         — informational message (e.g. "It is now safe to remove")
-        Actions         — list of {icon, text, predicate} actions for this device
+    The 6.x devicenotifier applet wraps these in a C++ `DeviceFilterControl`
+    module, but that module is private to the stock applet and is not
+    importable from another plasmoid ("module … is not installed").  Using the
+    data engines directly gives us the same devices and operations without a
+    private dependency.
 
-    We use the same model here, so the Quick Settings "Disks & Devices" page
-    shows exactly what the stock applet shows: same filtering (only removable
-    devices by default), same mount/unmount/eject actions, same free-space
-    readout.  Mount/unmount go through Solid's StorageAccess the same way the
-    stock applet does (DeviceControl invokes setupTeardown() for us).
-
-    If the `plasma.applet.org.kde.plasma.devicenotifier` plugin isn't
-    installed (a custom Plasma build) the Loader in Backend.qml reports the
-    failure and the tile stays hidden.
+    The tile/page only cares about the small `devices` array we build here, so
+    if Plasma ever changes the engine payload again only this file changes.
 */
 import QtQuick
-import plasma.applet.org.kde.plasma.devicenotifier as DeviceNotifier
+import org.kde.plasma.plasma5support as P5Support
 
 Item {
     id: root
     visible: false
 
-    // Same `DeviceFilterControl` the stock applet uses.  The enum is
-    // `DeviceFilterControl.All | Removable | Unremovable`; we default to
-    // `Removable` to match the stock applet's default config
-    // (removableDevices=true, allDevices=false).
-    DeviceNotifier.DeviceFilterControl {
-        id: filterModel
-        filterType: DeviceNotifier.DeviceFilterControl.Removable
-    }
+    // The Solid data engines ship with Plasma5Support, so the feature is
+    // always available.  If an engine is missing the list simply stays empty.
+    readonly property bool available: true
 
-    // ----------------------------------------------------- availability/state
-    readonly property bool available: filterModel !== null
-    // rowCount() is not a notifying property, so keep our own counter in
-    // sync with the model's signals.
-    property int count: 0
-    function recount() { count = filterModel.rowCount() }
-    Connections {
-        target: filterModel
-        function onRowsInserted() { root.recount() }
-        function onRowsRemoved() { root.recount() }
-        function onModelReset() { root.recount() }
-        function onLayoutChanged() { root.recount() }
+    // New array on every rebuild so QML bindings (tile count, ListView) update.
+    property var devices: []
+    readonly property int count: devices.length
+    readonly property int mountedCount: {
+        let n = 0
+        for (let i = 0; i < devices.length; i++) {
+            if (devices[i].mounted)
+                n++
+        }
+        return n
     }
-    Component.onCompleted: recount()
-    readonly property var model: filterModel
-
-    // Exposed so the UI can read the enum without importing the namespace.
-    readonly property int roleUdi: DeviceNotifier.DeviceFilterControl.Udi
-    readonly property int roleDescription: DeviceNotifier.DeviceFilterControl.Description
-    readonly property int roleType: DeviceNotifier.DeviceFilterControl.Type
-    readonly property int roleIcon: DeviceNotifier.DeviceFilterControl.Icon
-    readonly property int roleIsRemovable: DeviceNotifier.DeviceFilterControl.IsRemovable
-    readonly property int roleFreeSpaceText: DeviceNotifier.DeviceFilterControl.FreeSpaceText
-    readonly property int roleSizeText: DeviceNotifier.DeviceFilterControl.SizeText
-    readonly property int roleMounted: DeviceNotifier.DeviceFilterControl.Mounted
-    readonly property int roleState: DeviceNotifier.DeviceFilterControl.State
-    readonly property int roleMessage: DeviceNotifier.DeviceFilterControl.Message
-    readonly property int roleActions: DeviceNotifier.DeviceFilterControl.Actions
-    readonly property int roleIsBusy: DeviceNotifier.DeviceFilterControl.IsBusy
+    readonly property var model: devices
 
     readonly property string subtitle: {
-        if (count === 0) return i18n("No devices")
+        if (count === 0)
+            return i18n("No devices")
         return i18np("One device attached", "%1 devices attached", count)
     }
 
-    // ---------------------------------------------------------- mutators
-    // The stock devicenotifier applet triggers per-device Solid actions
-    // through the model's `Actions` role (an `ActionsInterface` with
-    // `actionTriggered(name)`, `defaultActionName`, `defaultActionIcon`,
-    // `defaultActionText` — see plasma-workspace/applets/devicenotifier/
-    // actionsinfo.h).  We follow the same pattern: the page asks for the
-    // actions object on a row, then triggers a named action on it.  The
-    // names ("mount", "unmount", "eject", "openWithFileManager") come from
-    // the Solid predicate files in /usr/share/solid/actions/, so the same
-    // call works whether the device is a USB stick, MTP player, or audio CD.
-    function triggerAction(actionsObj, name) {
-        if (actionsObj && typeof actionsObj.actionTriggered === "function")
-            actionsObj.actionTriggered(name)
+    // ------------------------------------------------- device discovery
+    P5Support.DataSource {
+        id: hotplug
+        engine: "hotplug"
+        interval: 0
+        connectedSources: sources
+
+        onSourceAdded: (source) => {
+            // The hotplug source only emits its payload after a connect.
+            disconnectSource(source)
+            connectSource(source)
+            if (sd.data[source] === undefined)
+                sd.connectSource(source)
+            root.scheduleRebuild()
+        }
+        onSourceRemoved: (source) => {
+            disconnectSource(source)
+            root.scheduleRebuild()
+        }
+        onNewData: (sourceName, data) => {
+            if (sd.data[sourceName] === undefined)
+                sd.connectSource(sourceName)
+            root.scheduleRebuild()
+        }
     }
-    function triggerDefault(actionsObj) {
-        if (actionsObj && actionsObj.defaultActionName)
-            actionsObj.actionTriggered(actionsObj.defaultActionName)
+
+    // ------------------------------------------------- device properties
+    P5Support.DataSource {
+        id: sd
+        engine: "soliddevice"
+        interval: 0
+        connectedSources: []
+
+        onNewData: () => root.scheduleRebuild()
+        onDataChanged: () => root.scheduleRebuild()
+        onSourceRemoved: (source) => {
+            disconnectSource(source)
+            root.scheduleRebuild()
+        }
+    }
+
+    // Mount/unmount/removal arrives as a burst of data changes; coalesce it.
+    Timer {
+        id: rebuildTimer
+        interval: 50
+        repeat: false
+        onTriggered: root.rebuild()
+    }
+    function scheduleRebuild() { rebuildTimer.restart() }
+
+    // The old devicenotifier logic: Storage Access is mounted when Accessible;
+    // an optical disc counts as mounted while it is inserted.
+    function isMounted(udi) {
+        const d = sd.data[udi]
+        if (!d)
+            return false
+        const types = d["Device Types"] || []
+        if (types.indexOf("Storage Access") !== -1)
+            return d.Accessible === true
+        return types.indexOf("Storage Volume") !== -1
+            && types.indexOf("OpticalDisc") !== -1
+    }
+
+    function rebuild() {
+        const list = []
+        const seen = ({})
+        const sources = hotplug.sources || []
+
+        for (let i = 0; i < sources.length; i++) {
+            const udi = sources[i]
+            if (seen[udi])
+                continue
+            seen[udi] = true
+
+            const d = sd.data[udi]
+            if (!d || d.Removable !== true || d.Ignored === true)
+                continue
+
+            const types = d["Device Types"] || []
+            if (types.indexOf("Storage Volume") === -1
+                    && types.indexOf("Storage Access") === -1
+                    && types.indexOf("Portable Media Player") === -1)
+                continue
+
+            list.push({
+                udi: udi,
+                description: d.Description || udi,
+                icon: d.Icon || "drive-removable-media",
+                mounted: isMounted(udi),
+                accessible: d.Accessible === true,
+                removable: true,
+                types: types,
+                freeSpaceText: d["Free Space Text"] || "",
+                sizeText: d["Size Text"] || "",
+                state: d.State || 0,
+                operationResult: d["Operation result"] || 0,
+                filePath: d["File Path"] || "",
+                device: d.Device || "",
+                emblems: d.Emblems || [],
+                timestamp: d.Timestamp || ""
+            })
+        }
+
+        // Newest device first, like the stock applet.
+        list.sort((a, b) => {
+            if (a.timestamp === b.timestamp)
+                return a.description.localeCompare(b.description)
+            return a.timestamp < b.timestamp ? 1 : -1
+        })
+
+        root.devices = list
+    }
+
+    // ------------------------------------------------------- operations
+    function operationFor(device) {
+        if (!device)
+            return ""
+        if (device.mounted) {
+            return (device.types || []).indexOf("OpticalDisc") !== -1
+                ? "eject"
+                : "unmount"
+        }
+        return "mount"
+    }
+
+    function triggerAction(device) {
+        if (!device || !device.udi)
+            return
+        const name = root.operationFor(device)
+        if (!name)
+            return
+        const service = sd.serviceForSource(device.udi)
+        const operation = service.operationDescription(name)
+        service.startOperationCall(operation)
+    }
+
+    function openInFileManager(device) {
+        if (!device)
+            return
+        if (device.filePath) {
+            Qt.openUrlExternally("file://" + encodeURI(device.filePath))
+            return
+        }
+        // Fallback for devices without a mount path (e.g. some MTP players).
+        const service = hotplug.serviceForSource(device.udi)
+        const operation = service.operationDescription("invokeAction")
+        operation.predicate = "openWithFileManager.desktop"
+        service.startOperationCall(operation)
+    }
+
+    function triggerDefault(device) {
+        if (!device)
+            return
+        if (device.mounted)
+            root.openInFileManager(device)
+        else
+            root.triggerAction(device)
+    }
+
+    function unmountAll() {
+        for (let i = 0; i < root.devices.length; i++) {
+            const device = root.devices[i]
+            if (!device.mounted)
+                continue
+            const service = sd.serviceForSource(device.udi)
+            const operation = service.operationDescription("unmount")
+            service.startOperationCall(operation)
+        }
+    }
+
+    Component.onCompleted: {
+        root.rebuild()
+        root.scheduleRebuild()
     }
 }

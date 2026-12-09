@@ -21,7 +21,7 @@
       media        backends/MediaPlayerBackend.qml    org.kde.plasma.private.mpris
       clipboard    backends/ClipboardBackend.qml      org.kde.plasma.private.clipboard
       kdeconnect   backends/KDEConnectBackend.qml     org.kde.kdeconnect
-      devices      backends/DevicesBackend.qml        plasma.applet.org.kde.plasma.devicenotifier
+      devices      backends/DevicesBackend.qml        Plasma5Support hotplug + soliddevice engines
       inputmethod  backends/InputMethodBackend.qml    org.kde.plasma.workspace.keyboardlayout
       camera       backends/CameraIndicatorBackend.qml  org.kde.pipewire.monitor
       mic          backends/MicrophoneInUseBackend.qml  org.kde.pipewire.monitor
@@ -319,29 +319,20 @@ Item {
     readonly property var kdeconnectAllModel: kdeconnectLoader.item ? kdeconnectLoader.item.allModel : null
 
     // ---------------------------------------------------- Disks & Devices (M5)
-    // From plasma-workspace's devicenotifier (plasma.applet.org.kde.plasma.devicenotifier).
+    // Same Solid data engines the stock devicenotifier is built on.  Its own
+    // DeviceFilterControl QML module is private to that applet and cannot be
+    // imported from another plasmoid.
     Loader {
         id: devicesLoader
         source: "backends/DevicesBackend.qml"
         onStatusChanged: if (status === Loader.Error)
-            console.warn("[QuickSettings] devices backend could not be loaded (plasma.applet.org.kde.plasma.devicenotifier missing?)")
+            console.warn("[QuickSettings] devices backend could not be loaded")
     }
     readonly property bool devicesAvailable: devicesLoader.item ? devicesLoader.item.available : false
     readonly property int devicesCount: devicesLoader.item ? devicesLoader.item.count : 0
+    readonly property int devicesMountedCount: devicesLoader.item ? devicesLoader.item.mountedCount : 0
     readonly property string devicesSubtitle: devicesLoader.item ? devicesLoader.item.subtitle : i18n("Unavailable")
-    readonly property var devicesModel: devicesLoader.item ? devicesLoader.item.model : null
-    readonly property int devicesRoleUdi: devicesLoader.item ? devicesLoader.item.roleUdi : 0
-    readonly property int devicesRoleDescription: devicesLoader.item ? devicesLoader.item.roleDescription : 0
-    readonly property int devicesRoleType: devicesLoader.item ? devicesLoader.item.roleType : 0
-    readonly property int devicesRoleIcon: devicesLoader.item ? devicesLoader.item.roleIcon : 0
-    readonly property int devicesRoleIsRemovable: devicesLoader.item ? devicesLoader.item.roleIsRemovable : 0
-    readonly property int devicesRoleFreeSpaceText: devicesLoader.item ? devicesLoader.item.roleFreeSpaceText : 0
-    readonly property int devicesRoleSizeText: devicesLoader.item ? devicesLoader.item.roleSizeText : 0
-    readonly property int devicesRoleMounted: devicesLoader.item ? devicesLoader.item.roleMounted : 0
-    readonly property int devicesRoleState: devicesLoader.item ? devicesLoader.item.roleState : 0
-    readonly property int devicesRoleMessage: devicesLoader.item ? devicesLoader.item.roleMessage : 0
-    readonly property int devicesRoleActions: devicesLoader.item ? devicesLoader.item.roleActions : 0
-    readonly property int devicesRoleIsBusy: devicesLoader.item ? devicesLoader.item.roleIsBusy : 0
+    readonly property var devicesModel: devicesLoader.item ? devicesLoader.item.model : []
 
     // ------------------------------------------------------- Input Method (M5)
     // From plasma-workspace's manage-inputmethod (org.kde.plasma.workspace.keyboardlayout).
@@ -1205,14 +1196,16 @@ Item {
     // stock KDE Connect applet.
 
     // =========================================================== Devices (M5)
-    // Forwards to DevicesBackend.qml which wraps devicenotifier's DeviceFilterControl.
-    // The actual mount/unmount/eject call is `actionsObj.actionTriggered(name)`
-    // — the same path the stock applet takes (see actionsinfo.h).
-    function deviceTriggerAction(actionsObj, name) {
-        if (devicesLoader.item) devicesLoader.item.triggerAction(actionsObj, name)
+    // Forwards to DevicesBackend.qml, which reads the public Solid data
+    // engines the stock devicenotifier is built on (hotplug + soliddevice).
+    function deviceTriggerAction(device) {
+        if (devicesLoader.item) devicesLoader.item.triggerAction(device)
     }
-    function deviceTriggerDefault(actionsObj) {
-        if (devicesLoader.item) devicesLoader.item.triggerDefault(actionsObj)
+    function deviceTriggerDefault(device) {
+        if (devicesLoader.item) devicesLoader.item.triggerDefault(device)
+    }
+    function deviceUnmountAll() {
+        if (devicesLoader.item) devicesLoader.item.unmountAll()
     }
 
     // =========================================================== Input Method (M5)

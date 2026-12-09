@@ -35,7 +35,7 @@ Current release: **v0.13.2**.
 | Media | `org.kde.plasma.private.mpris` `Mpris2Model` |
 | Clipboard | `org.kde.plasma.private.clipboard` `HistoryModel` + `KlipperInterface` |
 | KDE Connect | `org.kde.kdeconnect.DevicesModel` |
-| Disks & Devices | devicenotifier's `DeviceFilterControl` |
+| Disks & Devices | Plasma5Support `soliddevice` + `hotplug` data engines |
 | Input Method / OSK | `KWinVirtualKeyboard` |
 | Camera / mic indicators | kpipewire's `MediaMonitor` (`role: Camera` / `role: Communication`) |
 | Tray & Background Apps | public `StatusNotifierWatcher` and `org.freedesktop.background.Monitor` D-Bus services |
@@ -115,5 +115,10 @@ same public D-Bus/CLI surfaces Plasma itself uses.
 - **Wayland placement.** `plasmoidviewer` has no plasma-shell integration, so dialog
   positions snap to 0; test placement in a real plasmashell.
 - **Imports.** Any file using `Plasmoid.*` needs `import org.kde.plasma.plasmoid`.
+- **Another applet's QML module is not importable.** `import
+  plasma.applet.org.kde.plasma.devicenotifier` fails with "module … is not installed"
+  even though the stock devicenotifier applet itself works. Its `DeviceFilterControl` is
+  registered only inside that applet. Use the underlying public backends instead — for
+  devices, the Plasma5Support `hotplug` + `soliddevice` data engines.
 - **`busctl` output.** Newlines in titles arrive as literal `\n` (take the first line).
   Pixmap icons need the ARGB32→PNG cache helper in `qs.sh`.
