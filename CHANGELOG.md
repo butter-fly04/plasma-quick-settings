@@ -1,11 +1,20 @@
 # Changelog
 
 Versions are git tags (`git tag -l 'v*'`); one point release per verified iteration, and
-versions are never skipped. Latest: **v0.13.2**.
+versions are never skipped. Latest: **v0.13.3**.
 
 Older milestone numbers were internal; v0.9.0 was the first tagged baseline.
 
 ## Version history
+
+### v0.13.3 — Disks & Devices
+
+- ~~The Devices pill stayed disabled and the page was empty~~ — the backend now reads the
+  public Plasma5Support `hotplug` + `soliddevice` data engines, so attached USB drives and
+  other removable media are listed with their mount state and free space.
+- ~~The Devices gear opened an empty System Settings page~~ — it now opens
+  **Device Auto-Mount** (`kcm_device_automounter`), the same page the stock devicenotifier
+  uses.
 
 ### v0.13.2 — Audio pickers and footer visibility
 
