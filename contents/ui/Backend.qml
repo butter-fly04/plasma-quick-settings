@@ -22,6 +22,7 @@
       clipboard    backends/ClipboardBackend.qml      org.kde.plasma.private.clipboard
       kdeconnect   backends/KDEConnectBackend.qml     org.kde.kdeconnect
       devices      backends/DevicesBackend.qml        Plasma5Support hotplug + soliddevice engines
+      hotspot      backends/HotspotBackend.qml        org.kde.plasma.networkmanagement Handler
       inputmethod  backends/InputMethodBackend.qml    org.kde.plasma.workspace.keyboardlayout
       camera       backends/CameraIndicatorBackend.qml  org.kde.pipewire.monitor
       mic          backends/MicrophoneInUseBackend.qml  org.kde.pipewire.monitor
@@ -118,6 +119,22 @@ Item {
     property string wifiBusySsid: ""         // network being connected right now
     property string wifiError: ""
     property bool wifiScanning: false
+
+    // Hotspot uses plasma-nm's own Handler, exactly like the stock network
+    // applet (see backends/HotspotBackend.qml).  Keep it in a Loader so the
+    // applet still starts on systems without plasma-nm installed.
+    Loader {
+        id: hotspotLoader
+        source: "backends/HotspotBackend.qml"
+        onStatusChanged: if (status === Loader.Error)
+            console.warn("[QuickSettings] hotspot backend could not be loaded (plasma-nm missing?)")
+    }
+    readonly property bool hotspotAvailable: hotspotLoader.item ? hotspotLoader.item.available : false
+    readonly property bool hotspotSupported: hotspotLoader.item ? hotspotLoader.item.supported : false
+    readonly property bool hotspotActive: hotspotLoader.item ? hotspotLoader.item.active : false
+    function toggleHotspot() {
+        if (hotspotLoader.item) hotspotLoader.item.toggle()
+    }
 
     // ------------------------------------------------------------ Bluetooth
     // From BlueDevil's own logic (bluez-qt + its private models), see BluetoothBackend.qml.

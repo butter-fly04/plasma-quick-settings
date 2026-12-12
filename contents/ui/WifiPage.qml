@@ -1,7 +1,9 @@
 /*
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Wi-Fi detail page: radio switch, rescan, list of visible networks.
+    Wi-Fi detail page: radio switch, hotspot toggle, rescan, list of visible
+    networks.
+      - hotspot toggle      -> same PlasmaNM.Handler and UI as the stock applet
       - active network     -> "Disconnect" button on its row
       - saved or open      -> click connects
       - new, password      -> click opens an inline password field
@@ -63,6 +65,35 @@ ColumnLayout {
             enabled: page.backend.wifiAvailable
             checked: page.backend.wifiEnabled
             onToggled: page.backend.setWifiEnabled(checked)
+        }
+        // Copied from plasma-nm's applet/Toolbar.qml: the stock network applet
+        // exposes the hotspot as this toolbar toggle and lets PlasmaNM.Handler
+        // do the work.
+        PlasmaComponents3.ToolButton {
+            id: hotspotButton
+
+            visible: page.backend.wifiAvailable
+            enabled: page.backend.hotspotSupported
+            checkable: true
+            checked: page.backend.hotspotActive
+
+            text: i18n("Hotspot")
+            icon.name: "network-wireless-hotspot"
+
+            onClicked: page.backend.toggleHotspot()
+
+            PlasmaComponents3.ToolTip.text: {
+                if (!page.backend.wifiEnabled) {
+                    return i18nc("@info:tooltip", "Cannot create a hotspot because Wi-Fi is disabled.")
+                } else if (!page.backend.hotspotSupported) {
+                    return i18nc("@info:tooltip", "Cannot create a hotspot because all wireless radios are in use. Disconnect from the current Wi-Fi network or connect another wireless radio.")
+                } else if (page.backend.hotspotActive) {
+                    return i18nc("@info:tooltip", "Disable Hotspot")
+                } else {
+                    return i18nc("@info:tooltip", "Create Hotspot")
+                }
+            }
+            PlasmaComponents3.ToolTip.visible: hovered
         }
         Item { Layout.fillWidth: true }
         PlasmaComponents3.BusyIndicator {

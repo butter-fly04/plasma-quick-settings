@@ -36,12 +36,14 @@ Current release: **v0.13.3**.
 | Clipboard | `org.kde.plasma.private.clipboard` `HistoryModel` + `KlipperInterface` |
 | KDE Connect | `org.kde.kdeconnect.DevicesModel` |
 | Disks & Devices | Plasma5Support `soliddevice` + `hotplug` data engines |
+| Wi-Fi hotspot | plasma-nm's `PlasmaNM.Handler` and toolbar toggle, copied from the stock network applet |
 | Input Method / OSK | `KWinVirtualKeyboard` |
 | Camera / mic indicators | kpipewire's `MediaMonitor` (`role: Camera` / `role: Communication`) |
 | Tray & Background Apps | public `StatusNotifierWatcher` and `org.freedesktop.background.Monitor` D-Bus services |
 
-Night Color, Dark Style, Airplane Mode, Wi-Fi, audio and brightness use `qs.sh` with the
-same public D-Bus/CLI surfaces Plasma itself uses.
+Night Color, Dark Style, Airplane Mode, Wi-Fi connections, audio and brightness use `qs.sh` with the
+same public D-Bus/CLI surfaces Plasma itself uses.  The Wi-Fi hotspot toggle is the
+exception: it uses plasma-nm's `PlasmaNM.Handler`, exactly like the stock applet.
 
 ## Known limits
 
