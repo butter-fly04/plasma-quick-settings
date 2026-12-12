@@ -122,5 +122,10 @@ exception: it uses plasma-nm's `PlasmaNM.Handler`, exactly like the stock applet
   even though the stock devicenotifier applet itself works. Its `DeviceFilterControl` is
   registered only inside that applet. Use the underlying public backends instead — for
   devices, the Plasma5Support `hotplug` + `soliddevice` data engines.
+- **`Kirigami.PlaceholderMessage` inside a layout.** It is itself a `ColumnLayout`, and
+  as a direct child of another layout its `Layout.fillHeight` is not honoured on this Qt
+  build. The page then centres its whole content, so the header drifts down and a footer
+  button drifts up when the page is empty. Wrap it in a plain `Item` with
+  `Layout.fillWidth/Height: true` and centre the placeholder inside that.
 - **`busctl` output.** Newlines in titles arrive as literal `\n` (take the first line).
   Pixmap icons need the ARGB32→PNG cache helper in `qs.sh`.

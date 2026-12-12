@@ -41,31 +41,36 @@ ColumnLayout {
         }
     }
 
-    // Placeholder states, same wording and logic as BlueDevil.
-    ColumnLayout {
+    // Placeholder states, same wording and logic as BlueDevil.  The inner
+    // ColumnLayout is centered inside a plain Item because a nested layout
+    // does not stretch with Layout.fillHeight in this Qt version.
+    Item {
         visible: !page.backend.bluetoothAvailable || !page.backend.bluetoothEnabled || list.count === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Kirigami.Units.largeSpacing
 
-        Item { Layout.fillHeight: true }
-        Kirigami.PlaceholderMessage {
-            Layout.fillWidth: true
-            icon.name: page.backend.bluetoothEnabled ? "network-bluetooth-activated" : "network-bluetooth"
-            text: !page.backend.bluetoothAvailable ? i18n("No Bluetooth adapters available")
-                : !page.backend.bluetoothEnabled ? i18n("Bluetooth is disabled")
-                : i18n("No devices paired")
+        ColumnLayout {
+            anchors.centerIn: parent
+            width: parent.width
+            spacing: Kirigami.Units.largeSpacing
+
+            Kirigami.PlaceholderMessage {
+                Layout.fillWidth: true
+                icon.name: page.backend.bluetoothEnabled ? "network-bluetooth-activated" : "network-bluetooth"
+                text: !page.backend.bluetoothAvailable ? i18n("No Bluetooth adapters available")
+                    : !page.backend.bluetoothEnabled ? i18n("Bluetooth is disabled")
+                    : i18n("No devices paired")
+            }
+            PlasmaComponents3.Button {
+                visible: page.backend.bluetoothAvailable
+                text: page.backend.bluetoothEnabled ? i18n("Pair Device…") : i18n("Enable")
+                icon.name: page.backend.bluetoothEnabled ? "list-add" : "preferences-system-bluetooth"
+                Layout.alignment: Qt.AlignHCenter
+                onClicked: page.backend.bluetoothEnabled
+                    ? page.backend.pairBtDevice()
+                    : page.backend.setBluetoothEnabled(true)
+            }
         }
-        PlasmaComponents3.Button {
-            visible: page.backend.bluetoothAvailable
-            text: page.backend.bluetoothEnabled ? i18n("Pair Device…") : i18n("Enable")
-            icon.name: page.backend.bluetoothEnabled ? "list-add" : "preferences-system-bluetooth"
-            Layout.alignment: Qt.AlignHCenter
-            onClicked: page.backend.bluetoothEnabled
-                ? page.backend.pairBtDevice()
-                : page.backend.setBluetoothEnabled(true)
-        }
-        Item { Layout.fillHeight: true }
     }
 
     PlasmaComponents3.ScrollView {

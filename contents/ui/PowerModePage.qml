@@ -80,17 +80,22 @@ ColumnLayout {
     }
 
     // --- not installed / not available ----------------------------
-    Kirigami.PlaceholderMessage {
+    Item {
         visible: !page.backend.powerProfileAvailable
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "speedometer"
-        text: page.backend.powerProfileTlp
-            ? i18n("The TLP service automatically controls power profiles")
-            : i18n("Power profiles are not supported on your device.")
-        explanation: page.backend.powerProfileTlp
-            ? ""
-            : i18n("Try installing the power-profiles-daemon package using your distribution's package manager and restarting the system.")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "speedometer"
+            text: page.backend.powerProfileTlp
+                ? i18n("The TLP service automatically controls power profiles")
+                : i18n("Power profiles are not supported on your device.")
+            explanation: page.backend.powerProfileTlp
+                ? ""
+                : i18n("Try installing the power-profiles-daemon package using your distribution's package manager and restarting the system.")
+        }
     }
 
     // --- profile list ---------------------------------------------

@@ -53,13 +53,18 @@ ColumnLayout {
         }
     }
 
-    Kirigami.PlaceholderMessage {
+    Item {
         visible: page.backend.kdeconnectPairedCount === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "kdeconnect"
-        text: i18n("No paired devices")
-        explanation: i18n("Install KDE Connect on your Android device to integrate it with Plasma.")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "kdeconnect"
+            text: i18n("No paired devices")
+            explanation: i18n("Install KDE Connect on your Android device to integrate it with Plasma.")
+        }
     }
 
     PlasmaComponents3.ScrollView {

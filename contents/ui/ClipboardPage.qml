@@ -72,12 +72,19 @@ ColumnLayout {
         opacity: 0.9
     }
 
-    Kirigami.PlaceholderMessage {
+    // Plain Item wrapper so the placeholder fills the space without shifting
+    // the page's header/footer (nested layouts don't honour fillHeight here).
+    Item {
         visible: !page.maskingActive && page.backend.clipboardEmpty
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "klipper-symbolic"
-        text: i18n("Clipboard is empty")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "klipper-symbolic"
+            text: i18n("Clipboard is empty")
+        }
     }
 
     PlasmaComponents3.ScrollView {

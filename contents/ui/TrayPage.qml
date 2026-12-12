@@ -42,22 +42,32 @@ ColumnLayout {
     readonly property bool hasSni: backend.traySniItems.length > 0
     readonly property bool hasBg: backend.trayBackgroundApps.length > 0
 
-    Kirigami.PlaceholderMessage {
+    Item {
         visible: !page.backend.trayAvailable && !page.hasSni && !page.hasBg
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "network-disconnect"
-        text: i18n("Tray unavailable")
-        explanation: i18n("No StatusNotifier watcher is registered. Is the system tray applet running?")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "network-disconnect"
+            text: i18n("Tray unavailable")
+            explanation: i18n("No StatusNotifier watcher is registered. Is the system tray applet running?")
+        }
     }
 
-    Kirigami.PlaceholderMessage {
+    Item {
         visible: page.backend.trayAvailable && !page.hasSni && !page.hasBg
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "view-list-details"
-        text: i18n("Nothing in the tray")
-        explanation: i18n("StatusNotifier items and background apps will appear here.")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "view-list-details"
+            text: i18n("Nothing in the tray")
+            explanation: i18n("StatusNotifier items and background apps will appear here.")
+        }
     }
 
     // One scroll area holding both sections.  Repeaters (not ListViews) so

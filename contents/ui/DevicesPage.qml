@@ -64,12 +64,19 @@ ColumnLayout {
         }
     }
 
-    Kirigami.PlaceholderMessage {
+    // Wrapped in a plain Item for the same reason as the Wi-Fi page: a nested
+    // layout placeholder otherwise pushes the header/footer towards the middle.
+    Item {
         visible: page.backend.devicesCount === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "drive-removable-media-symbolic"
-        text: i18n("No removable devices attached")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "drive-removable-media-symbolic"
+            text: i18n("No removable devices attached")
+        }
     }
 
     // The popup's own ScrollView already scrolls this page, so the list is a

@@ -119,15 +119,23 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    Kirigami.PlaceholderMessage {
+    // Plain Item wrapper: Kirigami.PlaceholderMessage is itself a layout, and
+    // a nested layout does not honour Layout.fillHeight here.  Without the
+    // wrapper the page's header/footer drift towards the middle when empty.
+    Item {
         visible: !page.backend.wifiEnabled || page.backend.wifiNetworks.length === 0
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: page.backend.wifiEnabled ? "network-wireless-disconnected" : "network-wireless-off"
-        text: !page.backend.wifiAvailable ? i18n("No Wi-Fi adapter found")
-            : !page.backend.wifiEnabled ? i18n("Wi-Fi is off")
-            : page.backend.wifiScanning ? i18n("Looking for networks…")
-            : i18n("No networks found")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: page.backend.wifiEnabled ? "network-wireless-disconnected" : "network-wireless-off"
+            text: !page.backend.wifiAvailable ? i18n("No Wi-Fi adapter found")
+                : !page.backend.wifiEnabled ? i18n("Wi-Fi is off")
+                : page.backend.wifiScanning ? i18n("Looking for networks…")
+                : i18n("No networks found")
+        }
     }
 
     PlasmaComponents3.ScrollView {

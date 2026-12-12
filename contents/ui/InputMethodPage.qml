@@ -28,13 +28,18 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
-    Kirigami.PlaceholderMessage {
+    Item {
         visible: !page.backend.inputMethodAvailable
         Layout.fillWidth: true
         Layout.fillHeight: true
-        icon.name: "input-keyboard-virtual-off-symbolic"
-        text: i18n("On-Screen Keyboard unavailable")
-        explanation: i18n("No on-screen keyboard backend is installed. Install maliit-keyboard or a compatible input method.")
+
+        Kirigami.PlaceholderMessage {
+            anchors.centerIn: parent
+            width: parent.width
+            icon.name: "input-keyboard-virtual-off-symbolic"
+            text: i18n("On-Screen Keyboard unavailable")
+            explanation: i18n("No on-screen keyboard backend is installed. Install maliit-keyboard or a compatible input method.")
+        }
     }
 
     // Active state + show/hide button
