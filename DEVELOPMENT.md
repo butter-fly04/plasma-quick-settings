@@ -8,7 +8,7 @@ The [README](README.md) covers installation and user-facing features. This file 
 design rules, limitations, workflow and debugging notes that stay useful while changing
 the code. Release-by-release history lives in [CHANGELOG.md](CHANGELOG.md).
 
-Current release: **v0.13.3**.
+Current release: **v0.13.4**.
 
 ## Design principles
 

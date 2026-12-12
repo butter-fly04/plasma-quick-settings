@@ -1,11 +1,19 @@
 # Changelog
 
 Versions are git tags (`git tag -l 'v*'`); one point release per verified iteration, and
-versions are never skipped. Latest: **v0.13.3**.
+versions are never skipped. Latest: **v0.13.4**.
 
 Older milestone numbers were internal; v0.9.0 was the first tagged baseline.
 
 ## Version history
+
+### v0.13.4 — Wi-Fi hotspot and empty-page layout
+
+- ~~No hotspot control in the Wi-Fi page~~ — the page now has the stock network applet's
+  **Hotspot** toggle. It uses plasma-nm's own `PlasmaNM.Handler`, so the hotspot name,
+  password and connection handling are exactly the stock applet's.
+- ~~Empty pages pushed their header down and their footer up~~ — every detail page now
+  keeps its header and footer fixed while the placeholder stays centered.
 
 ### v0.13.3 — Disks & Devices
 
